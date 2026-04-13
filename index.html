@@ -1,899 +1,582 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Activity Categories - VCMIS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activity Categories — VCMIS</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a1f44;--blue:#1a56db;--blue2:#1e40af;--cyan:#0ea5e9;
+  --bg:#f0f5ff;--white:#ffffff;--border:#d1daf0;--border2:#bfcbec;
+  --text:#0f172a;--text2:#334155;--muted:#64748b;--dim:#94a3b8;
+  --green:#059669;--green-lt:#ecfdf5;--green-dk:#065f46;
+  --red:#dc2626;--red-lt:#fef2f2;--red-dk:#991b1b;
+  --amber:#d97706;--amber-lt:#fffbeb;
+  --r:8px;--r-lg:12px;--r-xl:18px;
+  --sh:0 1px 4px rgba(10,31,68,.08),0 2px 12px rgba(10,31,68,.06);
+  --sh-lg:0 4px 24px rgba(10,31,68,.12);
+  --sh-xl:0 8px 40px rgba(10,31,68,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/simple-datatables@9.0.3/dist/style.css" rel="stylesheet">
+/* ── Topbar ── */
+.topbar{background:#fff;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,.04);position:sticky;top:0;z-index:100}
+.tb-brand{display:flex;align-items:center;gap:10px}
+.tb-logo{width:32px;height:32px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:16px}
+.tb-name{font-size:14px;font-weight:600;color:#0f172a;letter-spacing:-.01em}
+.tb-name span{color:#64748b;font-weight:400}
+.tb-user{display:flex;align-items:center;gap:8px;color:#475569;font-size:13px}
+.tb-avatar{width:30px;height:30px;border-radius:50%;background:#e2e8f0;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#334155}
 
-  <style>
-    /* ── TOKENS ─────────────────────────── */
-    :root {
-      --primary:      #4154f1;
-      --primary-dk:   #2c3fd4;
-      --primary-lt:   #eef0fd;
-      --success:      #198754;
-      --danger:       #dc3545;
-      --warning:      #ffc107;
-      --bg:           #f6f9ff;
-      --surf:         #ffffff;
-      --border:       #e0e6f0;
-      --text:         #444;
-      --muted:        #6c757d;
-      --navy:         #012970;
-      --sidebar-w:    220px;
-      --header-h:     60px;
-      --radius:       5px;
-      --shadow:       0 0 30px rgba(1,41,112,.1);
-    }
+/* ── Hero ── */
+.hero{background:#fff;padding:20px 0 0;border-bottom:1px solid #e2e8f0}
+.hero-inner{max-width:1000px;margin:0 auto;padding:0 24px 20px}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:10px;color:var(--muted)}
+.hero h1{font-size:22px;font-weight:700;color:var(--navy);letter-spacing:-.02em;margin-bottom:4px}
+.hero p{font-size:13px;color:var(--muted)}
 
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body {
-      font-family: 'Open Sans', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: .9rem;
-      margin: 0;
-      min-height: 100dvh;
-      overflow-x: hidden;
-    }
+/* ── Layout ── */
+.wrap{max-width:1000px;margin:0 auto;padding:24px}
 
-    /* ── HEADER ─────────────────────────── */
-    #header {
-      position: fixed; top: 0; left: 0; right: 0;
-      height: var(--header-h);
-      background: var(--surf);
-      box-shadow: 0 2px 20px rgba(1,41,112,.1);
-      display: flex; align-items: center;
-      padding: 0 16px; z-index: 1040; gap: 10px;
-    }
-    #ham {
-      display: none; background: none; border: none;
-      font-size: 1.3rem; color: var(--navy); cursor: pointer;
-      padding: 5px 7px; border-radius: 4px; line-height: 1;
-      flex-shrink: 0;
-    }
-    #ham:hover { background: var(--primary-lt); }
-    .logo {
-      font-family: 'Nunito', sans-serif; font-size: 1.1rem;
-      font-weight: 800; color: var(--primary);
-      text-decoration: none; display: flex; align-items: center;
-      gap: 6px; white-space: nowrap; flex-shrink: 0;
-    }
-    .logo span { color: var(--navy); }
-    .h-search {
-      flex: 1; max-width: 260px; margin: 0 10px;
-      position: relative;
-    }
-    .h-search input {
-      width: 100%; background: var(--bg);
-      border: 1.5px solid var(--border); border-radius: 20px;
-      padding: 6px 14px 6px 32px; font-size: .82rem;
-      color: var(--text); outline: none;
-    }
-    .h-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(65,84,241,.12); }
-    .h-search i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .85rem; pointer-events: none; }
-    .h-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-    .h-icon { font-size: 1.1rem; color: var(--navy); cursor: pointer; padding: 6px; border-radius: 50%; transition: background .15s; }
-    .h-icon:hover { background: var(--primary-lt); }
-    .h-div { width: 1px; height: 26px; background: var(--border); margin: 0 4px; }
-    .h-avatar {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: var(--primary); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .82rem;
-      cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(65,84,241,.2);
-    }
+/* ── Stats ── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.scard{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh);border-left:4px solid var(--blue)}
+.scard.green{border-left-color:var(--green)}
+.scard.amber{border-left-color:var(--amber)}
+.scard-lbl{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:5px}
+.scard-val{font-size:26px;font-weight:700;color:var(--navy)}
 
-    /* ── OVERLAY ─────────────────────────── */
-    #ov {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,.42); z-index: 1029;
-      backdrop-filter: blur(2px); opacity: 0;
-      transition: opacity .28s;
-    }
-    #ov.show { opacity: 1; }
+/* ── Main Card & Toolbar ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--sh-xl);overflow:hidden}
+.card-body{padding:24px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:15px;flex-wrap:wrap}
+.search-wrap{display:flex;align-items:center;border:1.5px solid var(--border2);border-radius:var(--r);background:#fff;padding-left:10px}
+.search-wrap input{border:none;outline:none;padding:10px;font-size:13px;width:200px}
 
-    /* ── SIDEBAR ─────────────────────────── */
-    #sidebar {
-      position: fixed;
-      top: var(--header-h); left: 0;
-      width: var(--sidebar-w);
-      height: calc(100dvh - var(--header-h));
-      background: var(--surf);
-      box-shadow: var(--shadow);
-      overflow-y: auto; overflow-x: hidden;
-      z-index: 1030; padding: 10px 0 40px;
-      transition: transform .25s cubic-bezier(.4,0,.2,1);
-      scrollbar-width: thin; scrollbar-color: var(--border) transparent;
-    }
-    .snav-head {
-      font-size: .68rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: .08em;
-      color: #899bbd; padding: 14px 18px 5px;
-    }
-    .snav-a {
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 18px; color: var(--navy);
-      text-decoration: none; font-size: .875rem; font-weight: 600;
-      border-left: 3px solid transparent; transition: all .14s;
-      white-space: nowrap; overflow: hidden;
-    }
-    .snav-a:hover { background: var(--bg); color: var(--primary); }
-    .snav-a.active { background: var(--primary-lt); color: var(--primary); border-left-color: var(--primary); }
-    .snav-a i { font-size: 1rem; min-width: 18px; flex-shrink: 0; }
-    .snav-a .lt { flex: 1; }
-    .snav-a .chev { font-size: .72rem; transition: transform .2s; margin-left: auto; }
-    .snav-a[aria-expanded="true"] .chev { transform: rotate(180deg); }
-    .subnav { background: #fbfcff; }
-    .subnav .snav-a { padding-left: 38px; font-weight: 400; font-size: .845rem; }
-    .subnav .snav-a.active { font-weight: 700; }
+/* ── Table ── */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:#f8fafc;padding:12px 15px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;border-bottom:2px solid var(--border)}
+td{padding:14px 15px;border-bottom:1px solid var(--border);color:var(--text)}
+tbody tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8faff}
+.empty-row td{text-align:center;padding:40px;color:var(--muted);font-size:13px}
 
-    /* ── MAIN ───────────────────────────── */
-    #main {
-      margin-left: var(--sidebar-w);
-      margin-top: var(--header-h);
-      padding: 20px 26px 52px;
-      min-height: calc(100dvh - var(--header-h));
-      transition: margin-left .25s;
-    }
+/* ── Action Buttons (3 Icons) ── */
+.act-btns{display:flex;gap:6px}
+.act-btn{width:32px;height:32px;border-radius:var(--r);border:1.5px solid var(--border2);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .15s;flex-shrink:0}
+.act-btn:hover{transform:translateY(-2px);box-shadow:0 3px 8px rgba(0,0,0,.08)}
+.act-btn.edit:hover{border-color:var(--blue);color:var(--blue);background:#eff6ff}
+.act-btn.tog-on:hover{border-color:var(--amber);color:var(--amber);background:var(--amber-lt)}
+.act-btn.tog-off:hover{border-color:var(--green);color:var(--green);background:var(--green-lt)}
+.act-btn.del:hover{border-color:var(--red);color:var(--red);background:var(--red-lt)}
 
-    /* ── PAGE TITLE ─────────────────────── */
-    .pagetitle { margin-bottom: 14px; }
-    .pagetitle h1 {
-      font-size: 1.4rem; font-weight: 700;
-      color: var(--navy); font-family: 'Nunito', sans-serif;
-      margin-bottom: 2px;
-    }
-    .pagetitle .breadcrumb { font-size: .8rem; margin: 0; }
-    .breadcrumb-item + .breadcrumb-item::before { color: #899bbd; }
-    .breadcrumb-item a { color: var(--primary); text-decoration: none; }
-    .breadcrumb-item a:hover { text-decoration: underline; }
-    .breadcrumb-item.active { color: var(--muted); }
+/* ── UI Elements ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge.active{background:var(--green-lt);color:var(--green-dk)}
+.badge.inactive{background:#f1f5f9;color:#475569}
+.btn{padding:10px 18px;border-radius:var(--r);font-weight:600;cursor:pointer;border:1.5px solid var(--border2);display:inline-flex;align-items:center;gap:8px;font-size:13px;font-family:'Inter',sans-serif;transition:all .15s}
+.btn:hover{opacity:.9}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 12px rgba(26,86,219,.2)}
+.btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.secondary{background:#fff;color:var(--text2)}
 
-    /* ── CARD ───────────────────────────── */
-    .card {
-      border: none; border-radius: var(--radius);
-      box-shadow: var(--shadow); margin-bottom: 24px;
-      background: var(--surf);
-    }
-    .card-body { padding: 20px 28px; }
-    .card-title {
-      font-size: .95rem; font-weight: 700;
-      color: var(--navy); font-family: 'Nunito', sans-serif;
-      padding: 8px 0; margin-bottom: 16px;
-      border-bottom: 1px solid #eee;
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap;
-    }
-    .card-title-left { display: flex; align-items: center; gap: 7px; }
+/* ── Pagination ── */
+.pagination{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:10px}
+.pg-btns{display:flex;gap:6px}
+.pg-btn{padding:6px 12px;border:1.5px solid var(--border2);border-radius:6px;background:#fff;cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;color:var(--text2);font-weight:500;transition:all .15s}
+.pg-btn:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed}
+.pg-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 
-    /* ── FORM ───────────────────────────── */
-    .col-form-label { font-weight: 600; font-size: .875rem; color: var(--navy); }
-    .hint-box { font-size: .8rem; color: var(--muted); }
-    .form-control, .form-select {
-      border-radius: 4px; border-color: #cfd5e3; font-size: .875rem;
-    }
-    .form-control:focus, .form-select:focus {
-      border-color: var(--primary); box-shadow: 0 0 0 .2rem rgba(65,84,241,.15);
-    }
-    .form-control[readonly] { background: #f8f9fa; color: var(--muted); }
-    .invalid-feedback { font-size: .78rem; }
+/* ── Modal ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,31,68,.45);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:var(--r-xl);width:100%;max-width:460px;overflow:hidden;box-shadow:var(--sh-xl);animation:pop .22s ease-out;margin:16px}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-hd{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-hd h3{font-size:16px;font-weight:700;color:var(--navy)}
+.modal-close{border:none;background:none;cursor:pointer;font-size:22px;color:var(--muted);line-height:1;padding:2px 6px;border-radius:4px}
+.modal-close:hover{background:#f1f5f9}
+.modal-body{padding:24px}
+.modal-ft{padding:16px 24px;background:#f8faff;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
 
-    /* ── BUTTONS ─────────────────────────── */
-    .btn { font-family: 'Open Sans', sans-serif; font-weight: 600; }
-    .btn-primary { background: var(--primary); border-color: var(--primary); }
-    .btn-primary:hover { background: var(--primary-dk); border-color: var(--primary-dk); }
+/* ── Form Elements ── */
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px}
+.form-label span{color:var(--red);margin-left:2px}
+.form-control{width:100%;padding:11px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13px;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+.form-control:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.form-control[readonly]{background:#f8fafc;color:var(--muted);cursor:default}
+.form-hint{font-size:11px;color:var(--muted);margin-top:5px}
+.char-count{font-size:11px;color:var(--muted);text-align:right;margin-top:4px}
+.char-count.warn{color:var(--red)}
 
-    /* ── TABLE ───────────────────────────── */
-    .table th {
-      font-size: .78rem; font-weight: 700;
-      color: var(--navy); background: var(--bg);
-      vertical-align: middle; white-space: nowrap;
-    }
-    .table td { font-size: .8rem; vertical-align: middle; }
-    .table-hover tbody tr:hover { background: #f1f4ff; }
-    .badge { font-size: .72rem; font-weight: 600; padding: .3em .55em; }
-    .dropdown-item { font-size: .825rem; }
-    .dropdown-item i { width: 16px; }
-    hr { border-color: #eee; }
-    .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* ── Delete Confirm Modal ── */
+.del-icon{width:52px;height:52px;border-radius:50%;background:var(--red-lt);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.del-title{font-size:16px;font-weight:700;color:var(--navy);text-align:center;margin-bottom:8px}
+.del-sub{font-size:13px;color:var(--muted);text-align:center;line-height:1.6}
+.del-name{font-weight:700;color:var(--red)}
 
-    /* ── ALERT BANNER ───────────────────── */
-    .alert { border-radius: var(--radius); font-size: .875rem; }
+/* ── Toast ── */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:400;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{padding:12px 20px;border-radius:var(--r-lg);font-size:13px;font-weight:600;box-shadow:var(--sh-lg);animation:slide-in .28s ease-out;display:flex;align-items:center;gap:10px;min-width:220px}
+.toast.success{background:var(--green-dk);color:#fff}
+.toast.error{background:var(--red-dk);color:#fff}
+.toast.info{background:var(--navy);color:#fff}
+@keyframes slide-in{from{transform:translateX(24px);opacity:0}to{transform:translateX(0);opacity:1}}
 
-    /* ── EDIT MODE HIGHLIGHT ─────────────── */
-    #activitycatForm.edit-mode .card-title-left .mode-badge {
-      display: inline-flex !important;
-    }
-
-    /* ── MODAL ───────────────────────────── */
-    .modal-header { background: var(--bg); border-bottom: 1px solid var(--border); }
-    .modal-title { font-family: 'Nunito', sans-serif; font-weight: 700; color: var(--navy); font-size: .95rem; }
-
-    /* ── SCROLL TO TOP ───────────────────── */
-    #scrollTop {
-      position: fixed; bottom: 22px; right: 18px;
-      width: 38px; height: 38px; border-radius: 50%;
-      background: var(--primary); color: #fff; border: none;
-      display: none; align-items: center; justify-content: center;
-      font-size: 1rem; cursor: pointer; z-index: 1033;
-      box-shadow: 0 3px 12px rgba(65,84,241,.35);
-      transition: opacity .2s, transform .2s;
-    }
-    #scrollTop:hover { background: var(--primary-dk); transform: translateY(-2px); }
-    #scrollTop.visible { display: flex; }
-
-    /* ════════════════════════════════════════
-       RESPONSIVE BREAKPOINTS
-    ════════════════════════════════════════ */
-
-    /* ≥1400px */
-    @media (min-width: 1400px) {
-      :root { --sidebar-w: 240px; }
-      #main { padding: 24px 34px 60px; }
-    }
-
-    /* 992–1199px */
-    @media (min-width: 992px) and (max-width: 1199.98px) {
-      .card-body { padding: 16px 18px; }
-    }
-
-    /* <992px – sidebar becomes drawer */
-    @media (max-width: 991.98px) {
-      #ham { display: flex; }
-      .h-search { display: none; }
-      #ov { display: block; }
-      #sidebar { transform: translateX(calc(-1 * var(--sidebar-w))); }
-      #sidebar.open { transform: translateX(0); box-shadow: 0 4px 20px rgba(1,41,112,.18); }
-      #main { margin-left: 0; }
-    }
-
-    /* <768px – phones */
-    @media (max-width: 767.98px) {
-      :root { --header-h: 54px; }
-      #main { padding: 14px 12px 64px; }
-      .pagetitle h1 { font-size: 1.1rem; }
-      .card-body { padding: 14px 13px; }
-      .card-title { font-size: .88rem; }
-      .col-form-label { padding-bottom: 2px; padding-top: 0; font-size: .84rem; }
-      /* Stack form rows */
-      .form-row-responsive { flex-direction: column !important; }
-      .form-row-responsive label { text-align: left !important; }
-      /* Table: hide less-critical cols */
-      .col-hide-sm { display: none !important; }
-      /* Buttons full width on phone */
-      .btn-group-mobile { width: 100%; display: flex; flex-direction: column; gap: 6px; }
-      .btn-group-mobile .btn { width: 100%; }
-      .modal-dialog { margin: .4rem; }
-      .modal-dialog-centered { min-height: calc(100% - .8rem); }
-    }
-
-    /* <576px – small phones */
-    @media (max-width: 575.98px) {
-      .logo span { display: none; }
-      .h-div, #hChat { display: none; }
-      #main { padding: 12px 9px 64px; }
-      .card-body { padding: 12px 11px; }
-      .table th, .table td { font-size: .74rem; padding: 7px 7px; }
-      .modal-dialog { margin: .2rem; }
-    }
-
-    /* <400px – tiny phones */
-    @media (max-width: 399.98px) {
-      #main { padding: 10px 8px 60px; }
-      .card-body { padding: 11px 9px; }
-      .table th, .table td { font-size: .71rem; padding: 6px 6px; }
-    }
-
-    /* Landscape height-constrained */
-    @media (max-height: 500px) and (max-width: 900px) {
-      :root { --header-h: 48px; }
-    }
-
-    /* Mobile bottom nav */
-    #mobileNav {
-      display: none;
-      position: fixed; bottom: 0; left: 0; right: 0;
-      height: 56px; background: var(--surf);
-      border-top: 1px solid var(--border);
-      box-shadow: 0 -3px 14px rgba(1,41,112,.08);
-      z-index: 1035; justify-content: space-around; align-items: center;
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    .mnav-btn {
-      flex: 1; display: flex; flex-direction: column; align-items: center;
-      gap: 2px; background: none; border: none; cursor: pointer;
-      color: var(--muted); font-size: .6rem; font-weight: 700;
-      font-family: 'Open Sans', sans-serif; padding: 5px 4px;
-      border-radius: 6px; transition: color .15s;
-    }
-    .mnav-btn i { font-size: 1.1rem; display: block; }
-    .mnav-btn.active { color: var(--primary); }
-    @media (max-width: 991.98px) {
-      #mobileNav { display: flex; }
-      #main { padding-bottom: 70px; }
-    }
-
-    /* Print */
-    @media print {
-      #header, #sidebar, #ov, #mobileNav, #scrollTop,
-      .btn, .dropdown, #formCard { display: none !important; }
-      #main { margin: 0 !important; padding: 12px !important; }
-      .card { box-shadow: none !important; border: 1px solid #ddd !important; }
-    }
-  </style>
+/* ── Responsive ── */
+@media(max-width:768px){
+  .topbar{padding:0 16px}
+  .hero-inner,.wrap{padding-left:14px;padding-right:14px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stats .scard:last-child{grid-column:span 2}
+  .search-wrap input{width:140px}
+  .col-hide{display:none}
+  .scard-val{font-size:20px}
+  .modal{margin:10px}
+}
+@media(max-width:480px){
+  .stats{grid-template-columns:1fr}
+  .stats .scard:last-child{grid-column:span 1}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .search-wrap{width:100%}
+  .search-wrap input{width:100%}
+  .toolbar .btn{width:100%;justify-content:center}
+  .tb-name span{display:none}
+}
+</style>
 </head>
 <body>
 
-<!-- ═══════ HEADER ═══════ -->
-<header id="header">
-  <button id="ham" aria-label="Toggle menu"><i class="bi bi-list"></i></button>
-  <a class="logo" href="#">
-    <i class="bi bi-person-arms-up"></i><span>VCMIS</span>
-  </a>
-  <div class="h-search">
-    <i class="bi bi-search"></i>
-    <input type="text" placeholder="Search...">
+<!-- ═══ TOPBAR ═══ -->
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="tb-logo">⛪</div>
+    <div class="tb-name">VCMIS <span>/ Setup</span></div>
   </div>
-  <div class="h-right">
-    <i class="bi bi-bell h-icon"></i>
-    <i class="bi bi-chat-left-text h-icon" id="hChat"></i>
-    <div class="h-div"></div>
-    <div class="h-avatar">JA</div>
+  <div class="tb-user">
+    <div class="tb-avatar">AD</div>
+    <span>Admin</span>
   </div>
-</header>
+</div>
 
-<div id="ov"></div>
-
-<!-- ═══════ SIDEBAR ═══════ -->
-<aside id="sidebar">
-  <div class="snav-head">Main</div>
-  <a class="snav-a" href="#"><i class="bi bi-grid"></i><span class="lt">Dashboard</span></a>
-  <a class="snav-a" href="#"><i class="bi bi-people"></i><span class="lt">Membership</span></a>
-
-  <div class="snav-head">Member Modules</div>
-  <a class="snav-a" href="#"><i class="bi bi-hand-index-thumb"></i><span class="lt">Prayer Request</span></a>
-  <a class="snav-a" href="#"><i class="bi bi-megaphone"></i><span class="lt">Announcements</span></a>
-  <a class="snav-a" href="#"><i class="bi bi-patch-check"></i><span class="lt">Permissions</span></a>
-  <a class="snav-a" href="#"><i class="bi bi-heart-pulse"></i><span class="lt">Welfare</span></a>
-  <a class="snav-a" href="#"><i class="bi bi-lightbulb"></i><span class="lt">Suggestions</span></a>
-
-  <div class="snav-head">Setup / Admin</div>
-  <a class="snav-a active" href="#setupSub" data-bs-toggle="collapse" aria-expanded="true">
-    <i class="bi bi-sliders"></i><span class="lt">Setup</span>
-    <i class="bi bi-chevron-down chev"></i>
-  </a>
-  <div class="collapse show subnav" id="setupSub">
-    <a class="snav-a active" href="#"><i class="bi bi-tags"></i><span class="lt">Activity Categories</span></a>
-    <a class="snav-a" href="#"><i class="bi bi-person-badge"></i><span class="lt">Roles</span></a>
-    <a class="snav-a" href="#"><i class="bi bi-building"></i><span class="lt">Branches</span></a>
-  </div>
-
-  <a class="snav-a" href="#"><i class="bi bi-gear"></i><span class="lt">Settings</span></a>
-  <a class="snav-a" href="#"><i class="bi bi-box-arrow-right"></i><span class="lt">Logout</span></a>
-</aside>
-
-<!-- ═══════ MAIN ═══════ -->
-<main id="main">
-
-  <!-- Page Title -->
-  <div class="pagetitle">
+<!-- ═══ HERO ═══ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="breadcrumb">
+      Home
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      Setup
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      Activity Categories
+    </div>
     <h1>Activity Categories</h1>
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="#">Home</a></li>
-        <li class="breadcrumb-item"><a href="#">Setup</a></li>
-        <li class="breadcrumb-item active">Activity Categories</li>
-      </ol>
-    </nav>
+    <p>Manage activity category codes used across Sunday School modules.</p>
+  </div>
+</div>
+
+<!-- ═══ MAIN WRAP ═══ -->
+<div class="wrap">
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="scard">
+      <div class="scard-lbl">Total Records</div>
+      <div class="scard-val" id="stTotal">0</div>
+    </div>
+    <div class="scard green">
+      <div class="scard-lbl">Active</div>
+      <div class="scard-val" id="stActive">0</div>
+    </div>
+    <div class="scard amber">
+      <div class="scard-lbl">Inactive</div>
+      <div class="scard-val" id="stInactive">0</div>
+    </div>
   </div>
 
-  <!-- Alert banner (shown after form actions) -->
-  <div id="alertBanner" class="alert d-none mb-3" role="alert"></div>
+  <!-- Table Card -->
+  <div class="card">
+    <div class="card-body">
 
-  <section class="section">
-
-    <!-- ══════════════════════════════════════
-         FORM CARD
-    ══════════════════════════════════════ -->
-    <div class="row">
-      <div class="col-12 col-xl-7 col-lg-8">
-        <div class="card" id="formCard">
-          <div class="card-body">
-
-            <h5 class="card-title">
-              <span class="card-title-left">
-                <i class="bi bi-tags text-primary"></i>
-                <span id="formHeading">Add Activity Category</span>
-                <span class="badge bg-warning text-dark mode-badge ms-1" id="editBadge" style="display:none!important;">Editing</span>
-              </span>
-            </h5>
-
-            <form id="activitycatForm" class="needs-validation" novalidate
-              action="ActivityCatResults.php" method="post">
-
-              <!-- Hidden: edit ID (populated in edit mode) -->
-              <input type="hidden" name="activitycatID" id="activitycatID" value="">
-              <!-- Hidden: mode (insert / update) -->
-              <input type="hidden" name="form_mode" id="formMode" value="insert">
-              <!-- Hidden: form_id for CSRF / tracking -->
-              <input type="hidden" name="form_id" value="ACTCAT001">
-
-              <!-- ── PPCode (Category ID — auto) ── -->
-              <div class="row mb-3">
-                <label class="col-md-4 col-form-label">Activity Cat. ID</label>
-                <div class="col-md-8">
-                  <input class="form-control" type="text" id="displayID"
-                    placeholder="Auto-assigned on save" readonly>
-                  <div class="hint-box mt-1">
-                    Assigned automatically by the system (AUTO_INCREMENT).
-                  </div>
-                </div>
-              </div>
-
-              <!-- ── Activity Category ── -->
-              <div class="row mb-4">
-                <label class="col-md-4 col-form-label" for="activitycat">
-                  Activity Category <span class="text-danger">*</span>
-                </label>
-                <div class="col-md-8">
-                  <input
-                    class="form-control"
-                    type="text"
-                    id="activitycat"
-                    name="activitycat"
-                    maxlength="100"
-                    required
-                    autocomplete="off"
-                    placeholder="e.g. Church Planting, Evangelism..."
-                  >
-                  <div class="invalid-feedback">
-                    Activity category name is required (max 100 characters).
-                  </div>
-                  <div class="hint-box mt-1">
-                    Enter a short, descriptive name for this activity category.
-                    Max 100 characters.
-                  </div>
-                </div>
-              </div>
-
-              <!-- ── Buttons ── -->
-              <div class="text-center d-flex justify-content-center gap-2 flex-wrap">
-                <button type="submit" class="btn btn-primary" id="btnSubmit">
-                  <i class="bi bi-save me-1"></i>Save Category
-                </button>
-                <button type="button" class="btn btn-secondary" id="btnCancelEdit"
-                  onclick="cancelEdit()" style="display:none!important;">
-                  <i class="bi bi-x-circle me-1"></i>Cancel Edit
-                </button>
-                <button type="reset" class="btn btn-outline-secondary" id="btnReset">
-                  <i class="bi bi-arrow-counterclockwise me-1"></i>Clear
-                </button>
-              </div>
-
-            </form>
-          </div>
-        </div><!-- /card -->
-      </div>
-    </div>
-    <!-- END FORM ROW -->
-
-    <!-- ══════════════════════════════════════
-         TABLE CARD
-    ══════════════════════════════════════ -->
-    <div class="row">
-      <div class="col-12">
-        <div class="card">
-          <div class="card-body">
-
-            <h5 class="card-title">
-              <span class="card-title-left">
-                <i class="bi bi-table text-primary"></i>
-                Activity Category Records
-              </span>
-              <span class="badge bg-primary rounded-pill" id="totalBadge">5</span>
-            </h5>
-
-            <div class="table-responsive">
-              <table class="table table-bordered table-hover table-sm align-middle"
-                id="activitycatTable">
-                <thead>
-                  <tr>
-                    <th style="width:70px;">#</th>
-                    <th style="width:120px;" class="col-hide-sm">Cat. ID</th>
-                    <th>Activity Category</th>
-                    <th style="width:90px;" class="text-center">Status</th>
-                    <th style="width:80px;" class="text-center col-hide-sm">Added By</th>
-                    <th style="width:110px;" class="text-center col-hide-sm">Date Added</th>
-                    <th style="width:80px;" class="text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="tableBody">
-
-                  <!-- Row 1 -->
-                  <tr>
-                    <td>1</td>
-                    <td class="col-hide-sm"><span style="font-family:monospace;font-size:.78rem;">1501</span></td>
-                    <td><strong>Church Planting</strong></td>
-                    <td class="text-center"><span class="badge bg-success">Active</span></td>
-                    <td class="text-center col-hide-sm"><small>Admin</small></td>
-                    <td class="text-center col-hide-sm"><small>2026-01-10</small></td>
-                    <td class="text-center">
-                      <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                          type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                          Action
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <li><a class="dropdown-item" href="#"
-                            onclick="editRow(1501,'Church Planting');return false;">
-                            <i class="bi bi-pencil me-2 text-primary"></i>Edit
-                          </a></li>
-                          <li><hr class="dropdown-divider"></li>
-                          <li><a class="dropdown-item text-danger" href="#"
-                            onclick="confirmDelete(1501,'Church Planting');return false;">
-                            <i class="bi bi-trash me-2"></i>Delete
-                          </a></li>
-                        </ul>
-                      </div>
-                    </td>
-                  </tr>
-
-                  <!-- Row 2 -->
-                  <tr>
-                    <td>2</td>
-                    <td class="col-hide-sm"><span style="font-family:monospace;font-size:.78rem;">1502</span></td>
-                    <td><strong>Evangelism</strong></td>
-                    <td class="text-center"><span class="badge bg-success">Active</span></td>
-                    <td class="text-center col-hide-sm"><small>Admin</small></td>
-                    <td class="text-center col-hide-sm"><small>2026-01-10</small></td>
-                    <td class="text-center">
-                      <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                          type="button" data-bs-toggle="dropdown">Action</button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <li><a class="dropdown-item" href="#"
-                            onclick="editRow(1502,'Evangelism');return false;">
-                            <i class="bi bi-pencil me-2 text-primary"></i>Edit
-                          </a></li>
-                          <li><hr class="dropdown-divider"></li>
-                          <li><a class="dropdown-item text-danger" href="#"
-                            onclick="confirmDelete(1502,'Evangelism');return false;">
-                            <i class="bi bi-trash me-2"></i>Delete
-                          </a></li>
-                        </ul>
-                      </div>
-                    </td>
-                  </tr>
-
-                  <!-- Row 3 -->
-                  <tr>
-                    <td>3</td>
-                    <td class="col-hide-sm"><span style="font-family:monospace;font-size:.78rem;">1503</span></td>
-                    <td><strong>Prophetic</strong></td>
-                    <td class="text-center"><span class="badge bg-success">Active</span></td>
-                    <td class="text-center col-hide-sm"><small>Admin</small></td>
-                    <td class="text-center col-hide-sm"><small>2026-01-10</small></td>
-                    <td class="text-center">
-                      <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                          type="button" data-bs-toggle="dropdown">Action</button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <li><a class="dropdown-item" href="#"
-                            onclick="editRow(1503,'Prophetic');return false;">
-                            <i class="bi bi-pencil me-2 text-primary"></i>Edit
-                          </a></li>
-                          <li><hr class="dropdown-divider"></li>
-                          <li><a class="dropdown-item text-danger" href="#"
-                            onclick="confirmDelete(1503,'Prophetic');return false;">
-                            <i class="bi bi-trash me-2"></i>Delete
-                          </a></li>
-                        </ul>
-                      </div>
-                    </td>
-                  </tr>
-
-                  <!-- Row 4 -->
-                  <tr>
-                    <td>4</td>
-                    <td class="col-hide-sm"><span style="font-family:monospace;font-size:.78rem;">1504</span></td>
-                    <td><strong>Christian Education</strong></td>
-                    <td class="text-center"><span class="badge bg-success">Active</span></td>
-                    <td class="text-center col-hide-sm"><small>Admin</small></td>
-                    <td class="text-center col-hide-sm"><small>2026-01-10</small></td>
-                    <td class="text-center">
-                      <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                          type="button" data-bs-toggle="dropdown">Action</button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <li><a class="dropdown-item" href="#"
-                            onclick="editRow(1504,'Christian Education');return false;">
-                            <i class="bi bi-pencil me-2 text-primary"></i>Edit
-                          </a></li>
-                          <li><hr class="dropdown-divider"></li>
-                          <li><a class="dropdown-item text-danger" href="#"
-                            onclick="confirmDelete(1504,'Christian Education');return false;">
-                            <i class="bi bi-trash me-2"></i>Delete
-                          </a></li>
-                        </ul>
-                      </div>
-                    </td>
-                  </tr>
-
-                  <!-- Row 5 -->
-                  <tr>
-                    <td>5</td>
-                    <td class="col-hide-sm"><span style="font-family:monospace;font-size:.78rem;">1505</span></td>
-                    <td><strong>Field</strong></td>
-                    <td class="text-center"><span class="badge bg-success">Active</span></td>
-                    <td class="text-center col-hide-sm"><small>Admin</small></td>
-                    <td class="text-center col-hide-sm"><small>2026-01-10</small></td>
-                    <td class="text-center">
-                      <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                          type="button" data-bs-toggle="dropdown">Action</button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <li><a class="dropdown-item" href="#"
-                            onclick="editRow(1505,'Field');return false;">
-                            <i class="bi bi-pencil me-2 text-primary"></i>Edit
-                          </a></li>
-                          <li><hr class="dropdown-divider"></li>
-                          <li><a class="dropdown-item text-danger" href="#"
-                            onclick="confirmDelete(1505,'Field');return false;">
-                            <i class="bi bi-trash me-2"></i>Delete
-                          </a></li>
-                        </ul>
-                      </div>
-                    </td>
-                  </tr>
-
-                </tbody>
-              </table>
-            </div><!-- /table-responsive -->
-
-          </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="srchBox" placeholder="Search categories..." oninput="app.render()">
         </div>
-      </div>
-    </div>
-    <!-- END TABLE ROW -->
-
-  </section>
-</main>
-
-<!-- ═══════ DELETE CONFIRM MODAL ═══════ -->
-<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="deleteModalLabel">
-          <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Confirm Deletion
-        </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p class="mb-1">You are about to delete the activity category:</p>
-        <p class="fw-bold text-danger" id="deleteModalName">—</p>
-        <p class="text-muted mb-0" style="font-size:.83rem;">
-          <i class="bi bi-info-circle me-1"></i>
-          This record will be marked as <strong>Rejected / Deleted</strong> in the system
-          (soft delete — no data is permanently removed).
-        </p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          <i class="bi bi-x me-1"></i>Cancel
-        </button>
-        <button type="button" class="btn btn-danger" id="btnConfirmDelete">
-          <i class="bi bi-trash me-1"></i>Yes, Delete
+        <button class="btn primary" onclick="app.openModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add New
         </button>
       </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:80px">Cat. ID</th>
+              <th>Activity Category</th>
+              <th style="width:100px">Status</th>
+              <th class="col-hide" style="width:120px">Added Date</th>
+              <th class="col-hide" style="width:100px">Added Time</th>
+              <th style="width:120px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span id="pgInfo" style="font-size:12px;color:var(--muted)"></span>
+        <div class="pg-btns" id="pgBtns"></div>
+      </div>
+
     </div>
   </div>
 </div>
 
-<!-- ═══════ MOBILE BOTTOM NAV ═══════ -->
-<nav id="mobileNav">
-  <button class="mnav-btn active">
-    <i class="bi bi-tags"></i><span>Categories</span>
-  </button>
-  <button class="mnav-btn" onclick="document.getElementById('formCard').scrollIntoView({behavior:'smooth'})">
-    <i class="bi bi-plus-circle"></i><span>Add New</span>
-  </button>
-  <button class="mnav-btn" onclick="document.getElementById('activitycatTable').scrollIntoView({behavior:'smooth'})">
-    <i class="bi bi-table"></i><span>Records</span>
-  </button>
-</nav>
+<!-- ═══ ADD / EDIT MODAL ═══ -->
+<div class="overlay" id="formOverlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3 id="mTitle">Add Activity Category</h3>
+      <button class="modal-close" onclick="app.closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
 
-<!-- Scroll to top -->
-<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">
-  <i class="bi bi-chevron-up"></i>
-</button>
+      <!-- Cat ID (read-only) -->
+      <div class="form-group">
+        <label class="form-label">Activity Cat. ID</label>
+        <input type="text" class="form-control" id="mDisplayId" placeholder="Auto-assigned on save" readonly>
+        <div class="form-hint">Assigned automatically by the system.</div>
+      </div>
 
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<!-- Simple-DataTables -->
-<script src="https://cdn.jsdelivr.net/npm/simple-datatables@9.0.3/dist/umd/simple-datatables.js"></script>
+      <!-- Category Name -->
+      <div class="form-group">
+        <label class="form-label">Activity Category <span>*</span></label>
+        <input type="text" class="form-control" id="mName" maxlength="100"
+          placeholder="e.g. Church Planting, Evangelism..."
+          oninput="app.updateCharCount()">
+        <div class="char-count" id="charCount">100 characters remaining</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn secondary" onclick="app.closeModal()">Cancel</button>
+      <button class="btn primary" onclick="app.save()" id="mSaveBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save Record
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DELETE CONFIRM MODAL ═══ -->
+<div class="overlay" id="delOverlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>Confirm Deletion</h3>
+      <button class="modal-close" onclick="app.closeDel()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="del-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+      </div>
+      <div class="del-title">Delete Activity Category?</div>
+      <div class="del-sub">
+        You are about to delete:<br>
+        <span class="del-name" id="delName">—</span><br><br>
+        This record will be marked as <strong>Inactive</strong> (soft delete).<br>
+        No data is permanently removed.
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn secondary" onclick="app.closeDel()">Cancel</button>
+      <button class="btn danger" onclick="app.confirmDelete()" id="btnConfirmDel">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        Yes, Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast-wrap" id="toastWrap"></div>
 
 <script>
 'use strict';
 
-/* ── SIDEBAR ────────────────────────────────── */
-(function () {
-  var ham = document.getElementById('ham');
-  var sb  = document.getElementById('sidebar');
-  var ov  = document.getElementById('ov');
+const ROWS_PER_PAGE = 10;
 
-  function closeSB() {
-    sb.classList.remove('open');
-    ov.classList.remove('show');
-    document.body.style.overflow = '';
-  }
-  ham.addEventListener('click', function () {
-    var open = sb.classList.toggle('open');
-    ov.classList.toggle('show', open);
-    document.body.style.overflow = open ? 'hidden' : '';
-  });
-  ov.addEventListener('click', closeSB);
-  window.addEventListener('resize', function () {
-    if (window.innerWidth >= 992) closeSB();
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeSB();
-  });
-  /* Close sidebar when a nav link is clicked on mobile */
-  sb.querySelectorAll('.snav-a:not([data-bs-toggle])').forEach(function (a) {
-    a.addEventListener('click', function () {
-      if (window.innerWidth < 992) closeSB();
-    });
-  });
-})();
+const app = {
+  /* ── Seed data matching tblss_activitycat ── */
+  data: [
+    { id:1501, name:'Church Planting',    active:1, addedDate:'2026-01-10', addedTime:'08:00 AM' },
+    { id:1502, name:'Evangelism',         active:1, addedDate:'2026-01-10', addedTime:'08:00 AM' },
+    { id:1503, name:'Prophetic',          active:1, addedDate:'2026-01-10', addedTime:'08:00 AM' },
+    { id:1504, name:'Christian Education',active:1, addedDate:'2026-01-10', addedTime:'08:00 AM' },
+    { id:1505, name:'Field',              active:1, addedDate:'2026-01-10', addedTime:'08:00 AM' }
+  ],
 
-/* ── SCROLL TO TOP ──────────────────────────── */
-window.addEventListener('scroll', function () {
-  var btn = document.getElementById('scrollTop');
-  btn.classList.toggle('visible', window.scrollY > 200);
-}, { passive: true });
+  page: 1,
+  pendingDelId: null,
 
-/* ── SIMPLE-DATATABLES INIT ─────────────────── */
-var dataTable;
-document.addEventListener('DOMContentLoaded', function () {
-  var tbl = document.getElementById('activitycatTable');
-  if (tbl && window.simpleDatatables) {
-    dataTable = new simpleDatatables.DataTable(tbl, {
-      perPage: 10,
-      perPageSelect: [5, 10, 25, 50],
-      labels: {
-        placeholder: 'Search categories...',
-        noRows: 'No activity categories found.',
-        info: 'Showing {start} to {end} of {rows} categories'
-      },
-      columns: [
-        { select: 6, sortable: false }   /* Action column not sortable */
-      ]
-    });
-  }
+  /* ── Helpers ── */
+  nextId() {
+    return this.data.length ? Math.max(...this.data.map(x => x.id)) + 1 : 1501;
+  },
+  fmt(d) {
+    const n = new Date();
+    return {
+      date: n.toISOString().slice(0,10),
+      time: n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true}).toUpperCase()
+    };
+  },
+  filtered() {
+    const q = document.getElementById('srchBox').value.toLowerCase().trim();
+    return this.data.filter(i =>
+      i.name.toLowerCase().includes(q) ||
+      i.id.toString().includes(q)
+    );
+  },
 
-  /* Bootstrap validation */
-  var form = document.getElementById('activitycatForm');
-  form.addEventListener('submit', function (e) {
-    if (!form.checkValidity()) {
-      e.preventDefault();
-      e.stopPropagation();
+  /* ── Render table ── */
+  render() {
+    const rows   = this.filtered();
+    const total  = rows.length;
+    const pages  = Math.max(1, Math.ceil(total / ROWS_PER_PAGE));
+    if (this.page > pages) this.page = pages;
+    const start  = (this.page - 1) * ROWS_PER_PAGE;
+    const slice  = rows.slice(start, start + ROWS_PER_PAGE);
+    const tbody  = document.getElementById('tBody');
+
+    if (!slice.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="6">No activity categories found.</td></tr>`;
+    } else {
+      tbody.innerHTML = slice.map(i => `
+        <tr>
+          <td><span style="font-family:'JetBrains Mono';font-weight:600;color:var(--muted);font-size:12px">#${i.id}</span></td>
+          <td><div style="font-weight:600;color:var(--navy)">${this.esc(i.name)}</div></td>
+          <td><span class="badge ${i.active ? 'active' : 'inactive'}">${i.active ? '● Active' : '○ Inactive'}</span></td>
+          <td class="col-hide" style="font-size:12px;color:var(--muted)">${i.addedDate}</td>
+          <td class="col-hide" style="font-size:12px;color:var(--muted)">${i.addedTime}</td>
+          <td>
+            <div class="act-btns">
+              <!-- Edit -->
+              <button class="act-btn edit" title="Edit" onclick="app.openModal(${i.id})">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <!-- Toggle Active/Inactive -->
+              <button class="act-btn ${i.active ? 'tog-on' : 'tog-off'}" title="${i.active ? 'Deactivate' : 'Activate'}" onclick="app.toggle(${i.id})">
+                ${i.active
+                  ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="5" width="22" height="14" rx="7"/><circle cx="16" cy="12" r="3" fill="currentColor"/></svg>`
+                  : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="5" width="22" height="14" rx="7"/><circle cx="8" cy="12" r="3" fill="currentColor"/></svg>`
+                }
+              </button>
+              <!-- Delete -->
+              <button class="act-btn del" title="Delete" onclick="app.openDel(${i.id})">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
     }
-    form.classList.add('was-validated');
-  }, false);
 
-  /* char counter on input */
-  var inp = document.getElementById('activitycat');
-  inp.addEventListener('input', function () {
-    var rem = 100 - inp.value.length;
-    var hint = inp.closest('.col-md-8').querySelector('.hint-box');
-    if (hint) {
-      hint.textContent = 'Enter a short, descriptive name. ' + rem + ' characters remaining.';
-      hint.style.color = rem < 15 ? '#dc3545' : '';
+    this.renderPagination(total, pages);
+    this.updateStats();
+  },
+
+  renderPagination(total, pages) {
+    const start = (this.page - 1) * ROWS_PER_PAGE + 1;
+    const end   = Math.min(this.page * ROWS_PER_PAGE, total);
+    document.getElementById('pgInfo').textContent =
+      total ? `Showing ${start}–${end} of ${total} record${total !== 1 ? 's' : ''}` : '';
+
+    const wrap = document.getElementById('pgBtns');
+    wrap.innerHTML = '';
+
+    const prev = document.createElement('button');
+    prev.className = 'pg-btn'; prev.textContent = '‹ Prev';
+    prev.disabled = this.page === 1;
+    prev.onclick = () => { this.page--; this.render(); };
+    wrap.appendChild(prev);
+
+    for (let p = 1; p <= pages; p++) {
+      const b = document.createElement('button');
+      b.className = 'pg-btn' + (p === this.page ? ' active' : '');
+      b.textContent = p;
+      b.onclick = () => { this.page = p; this.render(); };
+      wrap.appendChild(b);
     }
-  });
-});
 
-/* ── EDIT ROW ───────────────────────────────── */
-function editRow(id, name) {
-  /* Populate form */
-  document.getElementById('activitycatID').value = id;
-  document.getElementById('displayID').value     = id;
-  document.getElementById('activitycat').value   = name;
-  document.getElementById('formMode').value       = 'update';
+    const next = document.createElement('button');
+    next.className = 'pg-btn'; next.textContent = 'Next ›';
+    next.disabled = this.page === pages;
+    next.onclick = () => { this.page++; this.render(); };
+    wrap.appendChild(next);
+  },
 
-  /* UI: switch to edit mode */
-  document.getElementById('formHeading').textContent = 'Edit Activity Category';
-  document.getElementById('editBadge').style.setProperty('display', 'inline-flex', 'important');
-  document.getElementById('btnCancelEdit').style.setProperty('display', 'inline-flex', 'important');
-  document.getElementById('btnSubmit').innerHTML = '<i class="bi bi-check-circle me-1"></i>Update Category';
-  document.getElementById('btnReset').style.display = 'none';
-  document.getElementById('activitycatForm').classList.remove('was-validated');
+  updateStats() {
+    document.getElementById('stTotal').textContent   = this.data.length;
+    document.getElementById('stActive').textContent  = this.data.filter(x => x.active).length;
+    document.getElementById('stInactive').textContent= this.data.filter(x => !x.active).length;
+  },
 
-  /* Scroll to form */
-  document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setTimeout(function () { document.getElementById('activitycat').focus(); }, 400);
+  /* ── Add / Edit Modal ── */
+  openModal(id = null) {
+    document.getElementById('formOverlay').classList.add('show');
+    const nameInput = document.getElementById('mName');
 
-  showAlert('info', '<i class="bi bi-pencil me-2"></i>Editing <strong>' + escHtml(name) + '</strong> — make your changes and click <strong>Update Category</strong>.');
-}
+    if (id) {
+      const item = this.data.find(x => x.id === id);
+      document.getElementById('editId').value    = id;
+      document.getElementById('mDisplayId').value = id;
+      nameInput.value = item.name;
+      document.getElementById('mTitle').textContent = 'Edit Activity Category';
+      document.getElementById('mSaveBtn').innerHTML =
+        `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> Update Record`;
+    } else {
+      document.getElementById('editId').value    = '';
+      document.getElementById('mDisplayId').value = '';
+      nameInput.value = '';
+      document.getElementById('mTitle').textContent = 'Add Activity Category';
+      document.getElementById('mSaveBtn').innerHTML =
+        `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Record`;
+    }
+    this.updateCharCount();
+    setTimeout(() => nameInput.focus(), 100);
+  },
 
-/* ── CANCEL EDIT ────────────────────────────── */
-function cancelEdit() {
-  document.getElementById('activitycatID').value = '';
-  document.getElementById('displayID').value     = '';
-  document.getElementById('activitycat').value   = '';
-  document.getElementById('formMode').value       = 'insert';
+  closeModal() {
+    document.getElementById('formOverlay').classList.remove('show');
+    document.getElementById('mName').style.borderColor = '';
+  },
 
-  document.getElementById('formHeading').textContent = 'Add Activity Category';
-  document.getElementById('editBadge').style.setProperty('display', 'none', 'important');
-  document.getElementById('btnCancelEdit').style.setProperty('display', 'none', 'important');
-  document.getElementById('btnSubmit').innerHTML = '<i class="bi bi-save me-1"></i>Save Category';
-  document.getElementById('btnReset').style.display = '';
-  document.getElementById('activitycatForm').classList.remove('was-validated');
-  hideAlert();
-}
+  updateCharCount() {
+    const val  = document.getElementById('mName').value;
+    const rem  = 100 - val.length;
+    const el   = document.getElementById('charCount');
+    el.textContent = `${rem} character${rem !== 1 ? 's' : ''} remaining`;
+    el.className   = 'char-count' + (rem < 15 ? ' warn' : '');
+  },
 
-/* ── DELETE CONFIRM ─────────────────────────── */
-var pendingDeleteId = null;
-var deleteModal;
+  /* ── Save (Insert / Update) ── */
+  save() {
+    const name = document.getElementById('mName').value.trim();
+    const id   = document.getElementById('editId').value;
+    const inp  = document.getElementById('mName');
 
-function confirmDelete(id, name) {
-  pendingDeleteId = id;
-  document.getElementById('deleteModalName').textContent = name + ' (ID: ' + id + ')';
-  if (!deleteModal) deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-  deleteModal.show();
-}
+    if (!name) {
+      inp.style.borderColor = '#dc2626';
+      inp.focus();
+      this.toast('Activity category name is required.', 'error');
+      return;
+    }
+    inp.style.borderColor = '';
 
-document.getElementById('btnConfirmDelete').addEventListener('click', function () {
-  if (!pendingDeleteId) return;
-  /* In production: submit to DeleteActivityCat.php?id=pendingDeleteId */
-  showAlert('warning',
-    '<i class="bi bi-trash me-2"></i>Category ID <strong>' + pendingDeleteId + '</strong> has been marked as deleted (soft delete). ' +
-    '<a href="#" class="alert-link">Undo</a>');
-  deleteModal.hide();
-  pendingDeleteId = null;
-});
+    const now = this.fmt();
 
-/* ── ALERT BANNER ───────────────────────────── */
-function showAlert(type, html) {
-  var el = document.getElementById('alertBanner');
-  el.className = 'alert alert-' + type + ' alert-dismissible fade show mb-3';
-  el.innerHTML = html +
-    '<button type="button" class="btn-close" onclick="hideAlert()" aria-label="Close"></button>';
-  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  /* Auto-dismiss success after 5s */
-  if (type === 'success') {
-    setTimeout(hideAlert, 5000);
+    if (id) {
+      /* UPDATE */
+      const item = this.data.find(x => x.id == id);
+      const old  = item.name;
+      item.name  = name;
+      this.toast(`"${name}" updated successfully.`, 'success');
+    } else {
+      /* INSERT */
+      this.data.unshift({
+        id: this.nextId(),
+        name,
+        active: 1,
+        addedDate: now.date,
+        addedTime: now.time
+      });
+      this.page = 1;
+      this.toast(`"${name}" added successfully.`, 'success');
+    }
+
+    this.closeModal();
+    this.render();
+  },
+
+  /* ── Toggle Active / Inactive ── */
+  toggle(id) {
+    const item   = this.data.find(x => x.id === id);
+    item.active  = item.active ? 0 : 1;
+    const status = item.active ? 'activated' : 'deactivated';
+    this.toast(`"${item.name}" has been ${status}.`, 'info');
+    this.render();
+  },
+
+  /* ── Delete ── */
+  openDel(id) {
+    this.pendingDelId = id;
+    const item = this.data.find(x => x.id === id);
+    document.getElementById('delName').textContent = `${item.name} (ID: ${item.id})`;
+    document.getElementById('delOverlay').classList.add('show');
+  },
+
+  closeDel() {
+    document.getElementById('delOverlay').classList.remove('show');
+    this.pendingDelId = null;
+  },
+
+  confirmDelete() {
+    const item = this.data.find(x => x.id === this.pendingDelId);
+    /* Soft delete — mark inactive instead of removing */
+    item.active = 0;
+    this.toast(`"${item.name}" has been deleted (marked inactive).`, 'error');
+    this.closeDel();
+    this.render();
+  },
+
+  /* ── Toast ── */
+  toast(msg, type = 'info') {
+    const wrap = document.getElementById('toastWrap');
+    const icons = {
+      success: '✓',
+      error:   '✕',
+      info:    'ℹ'
+    };
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+    wrap.appendChild(t);
+    setTimeout(() => {
+      t.style.transition = 'opacity .3s';
+      t.style.opacity    = '0';
+      setTimeout(() => t.remove(), 320);
+    }, 2800);
+  },
+
+  /* ── Helpers ── */
+  esc(s) {
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
-}
-function hideAlert() {
-  var el = document.getElementById('alertBanner');
-  el.className = 'alert d-none mb-3';
-  el.innerHTML = '';
-}
+};
 
-/* ── HELPERS ────────────────────────────────── */
-function escHtml(s) {
-  return String(s)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-/* Tooltips */
-document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
-    new bootstrap.Tooltip(el);
-  });
+/* Close modals on overlay click */
+document.getElementById('formOverlay').addEventListener('click', function(e) {
+  if (e.target === this) app.closeModal();
 });
+document.getElementById('delOverlay').addEventListener('click', function(e) {
+  if (e.target === this) app.closeDel();
+});
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') { app.closeModal(); app.closeDel(); }
+  if (e.key === 'Enter' && document.getElementById('formOverlay').classList.contains('show')) app.save();
+});
+
+/* Boot */
+app.render();
 </script>
-
 </body>
 </html>
