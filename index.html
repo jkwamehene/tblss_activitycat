@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Activity Categories - VCMIS</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/simple-datatables@9.0.3/dist/style.css" rel="stylesheet">
+
+  <style>
+    /* ── TOKENS ─────────────────────────── */
+    :root {
+      --primary:      #4154f1;
+      --primary-dk:   #2c3fd4;
+      --primary-lt:   #eef0fd;
+      --success:      #198754;
+      --danger:       #dc3545;
+      --warning:      #ffc107;
+      --bg:           #f6f9ff;
+      --surf:         #ffffff;
+      --border:       #e0e6f0;
+      --text:         #444;
+      --muted:        #6c757d;
+      --navy:         #012970;
+      --sidebar-w:    220px;
+      --header-h:     60px;
+      --radius:       5px;
+      --shadow:       0 0 30px rgba(1,41,112,.1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: .9rem;
+      margin: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ─────────────────────────── */
+    #header {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: var(--surf);
+      box-shadow: 0 2px 20px rgba(1,41,112,.1);
+      display: flex; align-items: center;
+      padding: 0 16px; z-index: 1040; gap: 10px;
+    }
+    #ham {
+      display: none; background: none; border: none;
+      font-size: 1.3rem; color: var(--navy); cursor: pointer;
+      padding: 5px 7px; border-radius: 4px; line-height: 1;
+      flex-shrink: 0;
+    }
+    #ham:hover { background: var(--primary-lt); }
+    .logo {
+      font-family: 'Nunito', sans-serif; font-size: 1.1rem;
+      font-weight: 800; color: var(--primary);
+      text-decoration: none; display: flex; align-items: center;
+      gap: 6px; white-space: nowrap; flex-shrink: 0;
+    }
+    .logo span { color: var(--navy); }
+    .h-search {
+      flex: 1; max-width: 260px; margin: 0 10px;
+      position: relative;
+    }
+    .h-search input {
+      width: 100%; background: var(--bg);
+      border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 6px 14px 6px 32px; font-size: .82rem;
+      color: var(--text); outline: none;
+    }
+    .h-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(65,84,241,.12); }
+    .h-search i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .85rem; pointer-events: none; }
+    .h-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+    .h-icon { font-size: 1.1rem; color: var(--navy); cursor: pointer; padding: 6px; border-radius: 50%; transition: background .15s; }
+    .h-icon:hover { background: var(--primary-lt); }
+    .h-div { width: 1px; height: 26px; background: var(--border); margin: 0 4px; }
+    .h-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .82rem;
+      cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(65,84,241,.2);
+    }
+
+    /* ── OVERLAY ─────────────────────────── */
+    #ov {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.42); z-index: 1029;
+      backdrop-filter: blur(2px); opacity: 0;
+      transition: opacity .28s;
+    }
+    #ov.show { opacity: 1; }
+
+    /* ── SIDEBAR ─────────────────────────── */
+    #sidebar {
+      position: fixed;
+      top: var(--header-h); left: 0;
+      width: var(--sidebar-w);
+      height: calc(100dvh - var(--header-h));
+      background: var(--surf);
+      box-shadow: var(--shadow);
+      overflow-y: auto; overflow-x: hidden;
+      z-index: 1030; padding: 10px 0 40px;
+      transition: transform .25s cubic-bezier(.4,0,.2,1);
+      scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+    }
+    .snav-head {
+      font-size: .68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .08em;
+      color: #899bbd; padding: 14px 18px 5px;
+    }
+    .snav-a {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 18px; color: var(--navy);
+      text-decoration: none; font-size: .875rem; font-weight: 600;
+      border-left: 3px solid transparent; transition: all .14s;
+      white-space: nowrap; overflow: hidden;
+    }
+    .snav-a:hover { background: var(--bg); color: var(--primary); }
+    .snav-a.active { background: var(--primary-lt); color: var(--primary); border-left-color: var(--primary); }
+    .snav-a i { font-size: 1rem; min-width: 18px; flex-shrink: 0; }
+    .snav-a .lt { flex: 1; }
+    .snav-a .chev { font-size: .72rem; transition: transform .2s; margin-left: auto; }
+    .snav-a[aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .subnav { background: #fbfcff; }
+    .subnav .snav-a { padding-left: 38px; font-weight: 400; font-size: .845rem; }
+    .subnav .snav-a.active { font-weight: 700; }
+
+    /* ── MAIN ───────────────────────────── */
+    #main {
+      margin-left: var(--sidebar-w);
+      margin-top: var(--header-h);
+      padding: 20px 26px 52px;
+      min-height: calc(100dvh - var(--header-h));
+      transition: margin-left .25s;
+    }
+
+    /* ── PAGE TITLE ─────────────────────── */
+    .pagetitle { margin-bottom: 14px; }
+    .pagetitle h1 {
+      font-size: 1.4rem; font-weight: 700;
+      color: var(--navy); font-family: 'Nunito', sans-serif;
+      margin-bottom: 2px;
+    }
+    .pagetitle .breadcrumb { font-size: .8rem; margin: 0; }
+    .breadcrumb-item + .breadcrumb-item::before { color: #899bbd; }
+    .breadcrumb-item a { color: var(--primary); text-decoration: none; }
+    .breadcrumb-item a:hover { text-decoration: underline; }
+    .breadcrumb-item.active { color: var(--muted); }
+
+    /* ── CARD ───────────────────────────── */
+    .card {
+      border: none; border-radius: var(--radius);
+      box-shadow: var(--shadow); margin-bottom: 24px;
+      background: var(--surf);
+    }
+    .card-body { padding: 20px 28px; }
+    .card-title {
+      font-size: .95rem; font-weight: 700;
+      color: var(--navy); font-family: 'Nunito', sans-serif;
+      padding: 8px 0; margin-bottom: 16px;
+      border-bottom: 1px solid #eee;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .card-title-left { display: flex; align-items: center; gap: 7px; }
+
+    /* ── FORM ───────────────────────────── */
+    .col-form-label { font-weight: 600; font-size: .875rem; color: var(--navy); }
+    .hint-box { font-size: .8rem; color: var(--muted); }
+    .form-control, .form-select {
+      border-radius: 4px; border-color: #cfd5e3; font-size: .875rem;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 .2rem rgba(65,84,241,.15);
+    }
+    .form-control[readonly] { background: #f8f9fa; color: var(--muted); }
+    .invalid-feedback { font-size: .78rem; }
+
+    /* ── BUTTONS ─────────────────────────── */
+    .btn { font-family: 'Open Sans', sans-serif; font-weight: 600; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dk); border-color: var(--primary-dk); }
+
+    /* ── TABLE ───────────────────────────── */
+    .table th {
+      font-size: .78rem; font-weight: 700;
+      color: var(--navy); background: var(--bg);
+      vertical-align: middle; white-space: nowrap;
+    }
+    .table td { font-size: .8rem; vertical-align: middle; }
+    .table-hover tbody tr:hover { background: #f1f4ff; }
+    .badge { font-size: .72rem; font-weight: 600; padding: .3em .55em; }
+    .dropdown-item { font-size: .825rem; }
+    .dropdown-item i { width: 16px; }
+    hr { border-color: #eee; }
+    .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* ── ALERT BANNER ───────────────────── */
+    .alert { border-radius: var(--radius); font-size: .875rem; }
+
+    /* ── EDIT MODE HIGHLIGHT ─────────────── */
+    #activitycatForm.edit-mode .card-title-left .mode-badge {
+      display: inline-flex !important;
+    }
+
+    /* ── MODAL ───────────────────────────── */
+    .modal-header { background: var(--bg); border-bottom: 1px solid var(--border); }
+    .modal-title { font-family: 'Nunito', sans-serif; font-weight: 700; color: var(--navy); font-size: .95rem; }
+
+    /* ── SCROLL TO TOP ───────────────────── */
+    #scrollTop {
+      position: fixed; bottom: 22px; right: 18px;
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--primary); color: #fff; border: none;
+      display: none; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer; z-index: 1033;
+      box-shadow: 0 3px 12px rgba(65,84,241,.35);
+      transition: opacity .2s, transform .2s;
+    }
+    #scrollTop:hover { background: var(--primary-dk); transform: translateY(-2px); }
+    #scrollTop.visible { display: flex; }
+
+    /* ════════════════════════════════════════
+       RESPONSIVE BREAKPOINTS
+    ════════════════════════════════════════ */
+
+    /* ≥1400px */
+    @media (min-width: 1400px) {
+      :root { --sidebar-w: 240px; }
+      #main { padding: 24px 34px 60px; }
+    }
+
+    /* 992–1199px */
+    @media (min-width: 992px) and (max-width: 1199.98px) {
+      .card-body { padding: 16px 18px; }
+    }
+
+    /* <992px – sidebar becomes drawer */
+    @media (max-width: 991.98px) {
+      #ham { display: flex; }
+      .h-search { display: none; }
+      #ov { display: block; }
+      #sidebar { transform: translateX(calc(-1 * var(--sidebar-w))); }
+      #sidebar.open { transform: translateX(0); box-shadow: 0 4px 20px rgba(1,41,112,.18); }
+      #main { margin-left: 0; }
+    }
+
+    /* <768px – phones */
+    @media (max-width: 767.98px) {
+      :root { --header-h: 54px; }
+      #main { padding: 14px 12px 64px; }
+      .pagetitle h1 { font-size: 1.1rem; }
+      .card-body { padding: 14px 13px; }
+      .card-title { font-size: .88rem; }
+      .col-form-label { padding-bottom: 2px; padding-top: 0; font-size: .84rem; }
+      /* Stack form rows */
+      .form-row-responsive { flex-direction: column !important; }
+      .form-row-responsive label { text-align: left !important; }
+      /* Table: hide less-critical cols */
+      .col-hide-sm { display: none !important; }
+      /* Buttons full width on phone */
+      .btn-group-mobile { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+      .btn-group-mobile .btn { width: 100%; }
+      .modal-dialog { margin: .4rem; }
+      .modal-dialog-centered { min-height: calc(100% - .8rem); }
+    }
+
+    /* <576px – small phones */
+    @media (max-width: 575.98px) {
+      .logo span { display: none; }
+      .h-div, #hChat { display: none; }
+      #main { padding: 12px 9px 64px; }
+      .card-body { padding: 12px 11px; }
+      .table th, .table td { font-size: .74rem; padding: 7px 7px; }
+      .modal-dialog { margin: .2rem; }
+    }
+
+    /* <400px – tiny phones */
+    @media (max-width: 399.98px) {
+      #main { padding: 10px 8px 60px; }
+      .card-body { padding: 11px 9px; }
+      .table th, .table td { font-size: .71rem; padding: 6px 6px; }
+    }
+
+    /* Landscape height-constrained */
+    @media (max-height: 500px) and (max-width: 900px) {
+      :root { --header-h: 48px; }
+    }
+
+    /* Mobile bottom nav */
+    #mobileNav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: 56px; background: var(--surf);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -3px 14px rgba(1,41,112,.08);
+      z-index: 1035; justify-content: space-around; align-items: center;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .mnav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      gap: 2px; background: none; border: none; cursor: pointer;
+      color: var(--muted); font-size: .6rem; font-weight: 700;
+      font-family: 'Open Sans', sans-serif; padding: 5px 4px;
+      border-radius: 6px; transition: color .15s;
+    }
+    .mnav-btn i { font-size: 1.1rem; display: block; }
+    .mnav-btn.active { color: var(--primary); }
+    @media (max-width: 991.98px) {
+      #mobileNav { display: flex; }
+      #main { padding-bottom: 70px; }
+    }
+
+    /* Print */
+    @media print {
+      #header, #sidebar, #ov, #mobileNav, #scrollTop,
+      .btn, .dropdown, #formCard { display: none !important; }
+      #main { margin: 0 !important; padding: 12px !important; }
+      .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════ HEADER ═══════ -->
+<header id="header">
+  <button id="ham" aria-label="Toggle menu"><i class="bi bi-list"></i></button>
+  <a class="logo" href="#">
+    <i class="bi bi-person-arms-up"></i><span>VCMIS</span>
+  </a>
+  <div class="h-search">
+    <i class="bi bi-search"></i>
+    <input type="text" placeholder="Search...">
+  </div>
+  <div class="h-right">
+    <i class="bi bi-bell h-icon"></i>
+    <i class="bi bi-chat-left-text h-icon" id="hChat"></i>
+    <div class="h-div"></div>
+    <div class="h-avatar">JA</div>
+  </div>
+</header>
+
+<div id="ov"></div>
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<aside id="sidebar">
+  <div class="snav-head">Main</div>
+  <a class="snav-a" href="#"><i class="bi bi-grid"></i><span class="lt">Dashboard</span></a>
+  <a class="snav-a" href="#"><i class="bi bi-people"></i><span class="lt">Membership</span></a>
+
+  <div class="snav-head">Member Modules</div>
+  <a class="snav-a" href="#"><i class="bi bi-hand-index-thumb"></i><span class="lt">Prayer Request</span></a>
+  <a class="snav-a" href="#"><i class="bi bi-megaphone"></i><span class="lt">Announcements</span></a>
+  <a class="snav-a" href="#"><i class="bi bi-patch-check"></i><span class="lt">Permissions</span></a>
+  <a class="snav-a" href="#"><i class="bi bi-heart-pulse"></i><span class="lt">Welfare</span></a>
+  <a class="snav-a" href="#"><i class="bi bi-lightbulb"></i><span class="lt">Suggestions</span></a>
+
+  <div class="snav-head">Setup / Admin</div>
+  <a class="snav-a active" href="#setupSub" data-bs-toggle="collapse" aria-expanded="true">
+    <i class="bi bi-sliders"></i><span class="lt">Setup</span>
+    <i class="bi bi-chevron-down chev"></i>
+  </a>
+  <div class="collapse show subnav" id="setupSub">
+    <a class="snav-a active" href="#"><i class="bi bi-tags"></i><span class="lt">Activity Categories</span></a>
+    <a class="snav-a" href="#"><i class="bi bi-person-badge"></i><span class="lt">Roles</span></a>
+    <a class="snav-a" href="#"><i class="bi bi-building"></i><span class="lt">Branches</span></a>
+  </div>
+
+  <a class="snav-a" href="#"><i class="bi bi-gear"></i><span class="lt">Settings</span></a>
+  <a class="snav-a" href="#"><i class="bi bi-box-arrow-right"></i><span class="lt">Logout</span></a>
+</aside>
+
+<!-- ═══════ MAIN ═══════ -->
+<main id="main">
+
+  <!-- Page Title -->
+  <div class="pagetitle">
+    <h1>Activity Categories</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="#">Home</a></li>
+        <li class="breadcrumb-item"><a href="#">Setup</a></li>
+        <li class="breadcrumb-item active">Activity Categories</li>
+      </ol>
+    </nav>
+  </div>
+
+  <!-- Alert banner (shown after form actions) -->
+  <div id="alertBanner" class="alert d-none mb-3" role="alert"></div>
+
+  <section class="section">
+
+    <!-- ══════════════════════════════════════
+         FORM CARD
+    ══════════════════════════════════════ -->
+    <div class="row">
+      <div class="col-12 col-xl-7 col-lg-8">
+        <div class="card" id="formCard">
+          <div class="card-body">
+
+            <h5 class="card-title">
+              <span class="card-title-left">
+                <i class="bi bi-tags text-primary"></i>
+                <span id="formHeading">Add Activity Category</span>
+                <span class="badge bg-warning text-dark mode-badge ms-1" id="editBadge" style="display:none!important;">Editing</span>
+              </span>
+            </h5>
+
+            <form id="activitycatForm" class="needs-validation" novalidate
+              action="ActivityCatResults.php" method="post">
+
+              <!-- Hidden: edit ID (populated in edit mode) -->
+              <input type="hidden" name="activitycatID" id="activitycatID" value="">
+              <!-- Hidden: mode (insert / update) -->
+              <input type="hidden" name="form_mode" id="formMode" value="insert">
+              <!-- Hidden: form_id for CSRF / tracking -->
+              <input type="hidden" name="form_id" value="ACTCAT001">
+
+              <!-- ── PPCode (Category ID — auto) ── -->
+              <div class="row mb-3">
+                <label class="col-md-4 col-form-label">Activity Cat. ID</label>
+                <div class="col-md-8">
+                  <input class="form-control" type="text" id="displayID"
+                    placeholder="Auto-assigned on save" readonly>
+                  <div class="hint-box mt-1">
+                    Assigned automatically by the system (AUTO_INCREMENT).
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── Activity Category ── -->
+              <div class="row mb-4">
+                <label class="col-md-4 col-form-label" for="activitycat">
+                  Activity Category <span class="text-danger">*</span>
+                </label>
+                <div class="col-md-8">
+                  <input
+                    class="form-control"
+                    type="text"
+                    id="activitycat"
+                    name="activitycat"
+                    maxlength="100"
+                    required
+                    autocomplete="off"
+                    placeholder="e.g. Church Planting, Evangelism..."
+                  >
+                  <div class="invalid-feedback">
+                    Activity category name is required (max 100 characters).
+                  </div>
+                  <div class="hint-box mt-1">
+                    Enter a short, descriptive name for this activity category.
+                    Max 100 characters.
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── Buttons ── -->
+              <div class="text-center d-flex justify-content-center gap-2 flex-wrap">
+                <button type="submit" class="btn btn-primary" id="btnSubmit">
+                  <i class="bi bi-save me-1"></i>Save Category
+                </button>
+                <button type="button" class="btn btn-secondary" id="btnCancelEdit"
+                  onclick="cancelEdit()" style="display:none!important;">
+                  <i class="bi bi-x-circle me-1"></i>Cancel Edit
+                </button>
+                <button type="reset" class="btn btn-outline-secondary" id="btnReset">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i>Clear
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div><!-- /card -->
+      </div>
+    </div>
+    <!-- END FORM ROW -->
+
+    <!-- ══════════════════════════════════════
+         TABLE CARD
+    ══════════════════════════════════════ -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+
+            <h5 class="card-title">
+              <span class="card-title-left">
+                <i class="bi bi-table text-primary"></i>
+                Activity Category Records
+              </span>
+              <span class="badge bg-primary rounded-pill" id="totalBadge">5</span>
+            </h5>
+
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover table-sm align-middle"
+                id="activitycatTable">
+                <thead>
+                  <tr>
+                    <th style="width:70px;">#</th>
+                    <th style="width:120px;" class="col-hide-sm">Cat. ID</th>
+                    <th>Activity Category</th>
+                    <th style="width:90px;" class="text-center">Status</th>
+                    <th style="width:80px;" class="text-center col-hide-sm">Added By</th>
+                    <th style="width:110px;" class="text-center col-hide-sm">Date Added</th>
+                    <th style="width:80px;" class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody">
+
+                  <!-- Row 1 -->
+                  <tr>
+                    <td>1</td>
+                    <td class="col-hide-sm"><span style="font-family:monospace;font-size:.78rem;">1501</span></td>
+                    <td><strong>Church Planting</strong></td>
+                    <td class="text-center"><span class="badge bg-success">Active</span></td>
+                    <td class="text-center col-hide-sm"><small>Admin</small></td>
+                    <td class="text-center col-hide-sm"><small>2026-01-10</small></td>
+                    <td class="text-center">
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                          type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                          Action
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a class="dropdown-item" href="#"
+                            onclick="editRow(1501,'Church Planting');return false;">
+                            <i class="bi bi-pencil me-2 text-primary"></i>Edit
+                          </a></li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li><a class="dropdown-item text-danger" href="#"
+                            onclick="confirmDelete(1501,'Church Planting');return false;">
+                            <i class="bi bi-trash me-2"></i>Delete
+                          </a></li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 2 -->
+                  <tr>
+                    <td>2</td>
+                    <td class="col-hide-sm"><span style="font-family:monospace;font-size:.78rem;">1502</span></td>
+                    <td><strong>Evangelism</strong></td>
+                    <td class="text-center"><span class="badge bg-success">Active</span></td>
+                    <td class="text-center col-hide-sm"><small>Admin</small></td>
+                    <td class="text-center col-hide-sm"><small>2026-01-10</small></td>
+                    <td class="text-center">
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                          type="button" data-bs-toggle="dropdown">Action</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a class="dropdown-item" href="#"
+                            onclick="editRow(1502,'Evangelism');return false;">
+                            <i class="bi bi-pencil me-2 text-primary"></i>Edit
+                          </a></li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li><a class="dropdown-item text-danger" href="#"
+                            onclick="confirmDelete(1502,'Evangelism');return false;">
+                            <i class="bi bi-trash me-2"></i>Delete
+                          </a></li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 3 -->
+                  <tr>
+                    <td>3</td>
+                    <td class="col-hide-sm"><span style="font-family:monospace;font-size:.78rem;">1503</span></td>
+                    <td><strong>Prophetic</strong></td>
+                    <td class="text-center"><span class="badge bg-success">Active</span></td>
+                    <td class="text-center col-hide-sm"><small>Admin</small></td>
+                    <td class="text-center col-hide-sm"><small>2026-01-10</small></td>
+                    <td class="text-center">
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                          type="button" data-bs-toggle="dropdown">Action</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a class="dropdown-item" href="#"
+                            onclick="editRow(1503,'Prophetic');return false;">
+                            <i class="bi bi-pencil me-2 text-primary"></i>Edit
+                          </a></li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li><a class="dropdown-item text-danger" href="#"
+                            onclick="confirmDelete(1503,'Prophetic');return false;">
+                            <i class="bi bi-trash me-2"></i>Delete
+                          </a></li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 4 -->
+                  <tr>
+                    <td>4</td>
+                    <td class="col-hide-sm"><span style="font-family:monospace;font-size:.78rem;">1504</span></td>
+                    <td><strong>Christian Education</strong></td>
+                    <td class="text-center"><span class="badge bg-success">Active</span></td>
+                    <td class="text-center col-hide-sm"><small>Admin</small></td>
+                    <td class="text-center col-hide-sm"><small>2026-01-10</small></td>
+                    <td class="text-center">
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                          type="button" data-bs-toggle="dropdown">Action</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a class="dropdown-item" href="#"
+                            onclick="editRow(1504,'Christian Education');return false;">
+                            <i class="bi bi-pencil me-2 text-primary"></i>Edit
+                          </a></li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li><a class="dropdown-item text-danger" href="#"
+                            onclick="confirmDelete(1504,'Christian Education');return false;">
+                            <i class="bi bi-trash me-2"></i>Delete
+                          </a></li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 5 -->
+                  <tr>
+                    <td>5</td>
+                    <td class="col-hide-sm"><span style="font-family:monospace;font-size:.78rem;">1505</span></td>
+                    <td><strong>Field</strong></td>
+                    <td class="text-center"><span class="badge bg-success">Active</span></td>
+                    <td class="text-center col-hide-sm"><small>Admin</small></td>
+                    <td class="text-center col-hide-sm"><small>2026-01-10</small></td>
+                    <td class="text-center">
+                      <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                          type="button" data-bs-toggle="dropdown">Action</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a class="dropdown-item" href="#"
+                            onclick="editRow(1505,'Field');return false;">
+                            <i class="bi bi-pencil me-2 text-primary"></i>Edit
+                          </a></li>
+                          <li><hr class="dropdown-divider"></li>
+                          <li><a class="dropdown-item text-danger" href="#"
+                            onclick="confirmDelete(1505,'Field');return false;">
+                            <i class="bi bi-trash me-2"></i>Delete
+                          </a></li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+            </div><!-- /table-responsive -->
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- END TABLE ROW -->
+
+  </section>
+</main>
+
+<!-- ═══════ DELETE CONFIRM MODAL ═══════ -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">
+          <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Confirm Deletion
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-1">You are about to delete the activity category:</p>
+        <p class="fw-bold text-danger" id="deleteModalName">—</p>
+        <p class="text-muted mb-0" style="font-size:.83rem;">
+          <i class="bi bi-info-circle me-1"></i>
+          This record will be marked as <strong>Rejected / Deleted</strong> in the system
+          (soft delete — no data is permanently removed).
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x me-1"></i>Cancel
+        </button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">
+          <i class="bi bi-trash me-1"></i>Yes, Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MOBILE BOTTOM NAV ═══════ -->
+<nav id="mobileNav">
+  <button class="mnav-btn active">
+    <i class="bi bi-tags"></i><span>Categories</span>
+  </button>
+  <button class="mnav-btn" onclick="document.getElementById('formCard').scrollIntoView({behavior:'smooth'})">
+    <i class="bi bi-plus-circle"></i><span>Add New</span>
+  </button>
+  <button class="mnav-btn" onclick="document.getElementById('activitycatTable').scrollIntoView({behavior:'smooth'})">
+    <i class="bi bi-table"></i><span>Records</span>
+  </button>
+</nav>
+
+<!-- Scroll to top -->
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">
+  <i class="bi bi-chevron-up"></i>
+</button>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Simple-DataTables -->
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@9.0.3/dist/umd/simple-datatables.js"></script>
+
+<script>
+'use strict';
+
+/* ── SIDEBAR ────────────────────────────────── */
+(function () {
+  var ham = document.getElementById('ham');
+  var sb  = document.getElementById('sidebar');
+  var ov  = document.getElementById('ov');
+
+  function closeSB() {
+    sb.classList.remove('open');
+    ov.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  ham.addEventListener('click', function () {
+    var open = sb.classList.toggle('open');
+    ov.classList.toggle('show', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+  ov.addEventListener('click', closeSB);
+  window.addEventListener('resize', function () {
+    if (window.innerWidth >= 992) closeSB();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeSB();
+  });
+  /* Close sidebar when a nav link is clicked on mobile */
+  sb.querySelectorAll('.snav-a:not([data-bs-toggle])').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.innerWidth < 992) closeSB();
+    });
+  });
+})();
+
+/* ── SCROLL TO TOP ──────────────────────────── */
+window.addEventListener('scroll', function () {
+  var btn = document.getElementById('scrollTop');
+  btn.classList.toggle('visible', window.scrollY > 200);
+}, { passive: true });
+
+/* ── SIMPLE-DATATABLES INIT ─────────────────── */
+var dataTable;
+document.addEventListener('DOMContentLoaded', function () {
+  var tbl = document.getElementById('activitycatTable');
+  if (tbl && window.simpleDatatables) {
+    dataTable = new simpleDatatables.DataTable(tbl, {
+      perPage: 10,
+      perPageSelect: [5, 10, 25, 50],
+      labels: {
+        placeholder: 'Search categories...',
+        noRows: 'No activity categories found.',
+        info: 'Showing {start} to {end} of {rows} categories'
+      },
+      columns: [
+        { select: 6, sortable: false }   /* Action column not sortable */
+      ]
+    });
+  }
+
+  /* Bootstrap validation */
+  var form = document.getElementById('activitycatForm');
+  form.addEventListener('submit', function (e) {
+    if (!form.checkValidity()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    form.classList.add('was-validated');
+  }, false);
+
+  /* char counter on input */
+  var inp = document.getElementById('activitycat');
+  inp.addEventListener('input', function () {
+    var rem = 100 - inp.value.length;
+    var hint = inp.closest('.col-md-8').querySelector('.hint-box');
+    if (hint) {
+      hint.textContent = 'Enter a short, descriptive name. ' + rem + ' characters remaining.';
+      hint.style.color = rem < 15 ? '#dc3545' : '';
+    }
+  });
+});
+
+/* ── EDIT ROW ───────────────────────────────── */
+function editRow(id, name) {
+  /* Populate form */
+  document.getElementById('activitycatID').value = id;
+  document.getElementById('displayID').value     = id;
+  document.getElementById('activitycat').value   = name;
+  document.getElementById('formMode').value       = 'update';
+
+  /* UI: switch to edit mode */
+  document.getElementById('formHeading').textContent = 'Edit Activity Category';
+  document.getElementById('editBadge').style.setProperty('display', 'inline-flex', 'important');
+  document.getElementById('btnCancelEdit').style.setProperty('display', 'inline-flex', 'important');
+  document.getElementById('btnSubmit').innerHTML = '<i class="bi bi-check-circle me-1"></i>Update Category';
+  document.getElementById('btnReset').style.display = 'none';
+  document.getElementById('activitycatForm').classList.remove('was-validated');
+
+  /* Scroll to form */
+  document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(function () { document.getElementById('activitycat').focus(); }, 400);
+
+  showAlert('info', '<i class="bi bi-pencil me-2"></i>Editing <strong>' + escHtml(name) + '</strong> — make your changes and click <strong>Update Category</strong>.');
+}
+
+/* ── CANCEL EDIT ────────────────────────────── */
+function cancelEdit() {
+  document.getElementById('activitycatID').value = '';
+  document.getElementById('displayID').value     = '';
+  document.getElementById('activitycat').value   = '';
+  document.getElementById('formMode').value       = 'insert';
+
+  document.getElementById('formHeading').textContent = 'Add Activity Category';
+  document.getElementById('editBadge').style.setProperty('display', 'none', 'important');
+  document.getElementById('btnCancelEdit').style.setProperty('display', 'none', 'important');
+  document.getElementById('btnSubmit').innerHTML = '<i class="bi bi-save me-1"></i>Save Category';
+  document.getElementById('btnReset').style.display = '';
+  document.getElementById('activitycatForm').classList.remove('was-validated');
+  hideAlert();
+}
+
+/* ── DELETE CONFIRM ─────────────────────────── */
+var pendingDeleteId = null;
+var deleteModal;
+
+function confirmDelete(id, name) {
+  pendingDeleteId = id;
+  document.getElementById('deleteModalName').textContent = name + ' (ID: ' + id + ')';
+  if (!deleteModal) deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+  deleteModal.show();
+}
+
+document.getElementById('btnConfirmDelete').addEventListener('click', function () {
+  if (!pendingDeleteId) return;
+  /* In production: submit to DeleteActivityCat.php?id=pendingDeleteId */
+  showAlert('warning',
+    '<i class="bi bi-trash me-2"></i>Category ID <strong>' + pendingDeleteId + '</strong> has been marked as deleted (soft delete). ' +
+    '<a href="#" class="alert-link">Undo</a>');
+  deleteModal.hide();
+  pendingDeleteId = null;
+});
+
+/* ── ALERT BANNER ───────────────────────────── */
+function showAlert(type, html) {
+  var el = document.getElementById('alertBanner');
+  el.className = 'alert alert-' + type + ' alert-dismissible fade show mb-3';
+  el.innerHTML = html +
+    '<button type="button" class="btn-close" onclick="hideAlert()" aria-label="Close"></button>';
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  /* Auto-dismiss success after 5s */
+  if (type === 'success') {
+    setTimeout(hideAlert, 5000);
+  }
+}
+function hideAlert() {
+  var el = document.getElementById('alertBanner');
+  el.className = 'alert d-none mb-3';
+  el.innerHTML = '';
+}
+
+/* ── HELPERS ────────────────────────────────── */
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* Tooltips */
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+    new bootstrap.Tooltip(el);
+  });
+});
+</script>
+
+</body>
+</html>
